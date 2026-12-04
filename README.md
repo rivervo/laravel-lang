@@ -17,7 +17,7 @@
 - [Updating the translations](#updating-the-translations)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -64,7 +64,7 @@ Each locale is a cargo feature, `locale-{code}`, with Laravel-Lang's code: `loca
 To embed only what you need:
 
 ```toml
-laravel-lang = { version = "0.1", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
+laravel-lang = { version = "0.2", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
 ```
 
 `laravel_lang::embedded_locales()` lists the locales in your build, and `laravel_lang::ALL_LOCALES` every locale Laravel-Lang ships.
@@ -224,7 +224,7 @@ The tests cover Laravel's `MessageSelector` cases, plural rules, fallback, `lang
 - The JSON strings embedded for each locale are all of Laravel-Lang's (including Breeze, Jetstream, Fortify, Cashier, Nova and Spark strings). Laravel-Lang's `lang:add` publishes only those of installed packages.
 - Nova's `vendor/nova` validation lines (`attached`, `relatable`) aren't embedded.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - Translated messages for the framework's built-in validation rules: needs the framework hook described in [Validation messages](#validation-messages).
 - Package namespaces (`trans("package::group.key")`, `lang/vendor/{package}`) and `Translator::addLines` / `addJsonPath`.
