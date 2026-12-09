@@ -64,7 +64,7 @@ Each locale is a cargo feature, `locale-{code}`, with Laravel-Lang's code: `loca
 To embed only what you need:
 
 ```toml
-laravel-lang = { version = "0.2", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
+laravel-lang = { version = "0.3", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
 ```
 
 `laravel_lang::embedded_locales()` lists the locales in your build, and `laravel_lang::ALL_LOCALES` every locale Laravel-Lang ships.
