@@ -1,0 +1,17 @@
+{
+  "ports": "laravel-lang/lang",
+  "parity": "partial",
+  "missing": [
+    "Translated messages for the framework's built-in validation rules",
+    "Package translation namespaces (trans('package::group.key'), lang/vendor/{package})",
+    "Translator::addLines() and addJsonPath()",
+    "handleMissingKeysUsing() and determineLocalesUsing()",
+    "Stringable handlers and closure (<tag>...</tag>) replacements",
+    "LocaleUpdated event",
+    "Reloading translation files on change in debug mode",
+    "Inline translation variants (messages without :attribute)",
+    "Laravel-Lang/http-statuses translations",
+    "Nova vendor validation lines (attached, relatable)",
+    "Locale-aware number formatting of :count"
+  ]
+}
