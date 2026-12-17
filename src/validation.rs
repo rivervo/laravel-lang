@@ -1,6 +1,6 @@
 //! Translated validation messages for Laravel Rust's rules.
 //!
-//! Laravel Rust 0.1 words its built-in rules' messages in English and has no hook for a
+//! Laravel Rust 0.4 words its built-in rules' messages in English and has no hook for a
 //! translator yet: a rule's message can only be replaced with `.message(..)`, which `#[validate]`
 //! accepts as a string literal and the [`Rule`](laravel::validation::Rule) builder as any string.
 //! Until the framework asks a translator, translate rules you add in a `rules` function:

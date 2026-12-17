@@ -64,7 +64,7 @@ Each locale is a cargo feature, `locale-{code}`, with Laravel-Lang's code: `loca
 To embed only what you need:
 
 ```toml
-laravel-lang = { version = "0.3", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
+laravel-lang = { version = "0.4", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
 ```
 
 `laravel_lang::embedded_locales()` lists the locales in your build, and `laravel_lang::ALL_LOCALES` every locale Laravel-Lang ships.
@@ -158,7 +158,7 @@ With the `minijinja` feature (on by default), views get `__`, `trans` and `trans
 
 ## Validation messages
 
-Laravel Rust 0.1 words its built-in validation messages in English and gives a translator no way in: a rule's message can only be replaced per rule with `.message(..)`, which `#[validate]` accepts only as a string literal. Until the framework asks a translator, translate the rules you add in a `rules` function, where `.message(..)` takes any string:
+Laravel Rust 0.4 words its built-in validation messages in English and gives a translator no way in: a rule's message can only be replaced per rule with `.message(..)`, which `#[validate]` accepts only as a string literal. Until the framework asks a translator, translate the rules you add in a `rules` function, where `.message(..)` takes any string:
 
 ```rust
 use laravel::validation::{Rule, Rules, ValidatesRequest};
