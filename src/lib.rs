@@ -1,8 +1,10 @@
 //! [Laravel-Lang](https://github.com/Laravel-Lang/lang)'s translations of Laravel's standard
 //! messages (validation, auth, passwords, pagination and the framework's JSON strings) in 129
-//! locales, and the translator that Laravel Rust doesn't have yet: `__`, `trans` and
-//! `trans_choice` with Laravel's pluralization, the current locale, the [`SetLocale`] middleware,
-//! template functions, and your application's `lang/` overrides.
+//! locales. [`LangServiceProvider`] hands them to Laravel Rust's own translator (`laravel::lang`),
+//! so the framework's validation, login, password and pagination messages come out in the
+//! current locale. The crate also has a port of Laravel's translator for Laravel-Lang's keys:
+//! `__`, `trans` and `trans_choice` with Laravel's pluralization, the current locale, the
+//! [`SetLocale`] middleware, template functions, and your application's `lang/` overrides.
 //!
 //! ```ignore
 //! use laravel_lang::{LangServiceProvider, SetLocale};
@@ -28,6 +30,7 @@
 mod catalog;
 mod config;
 mod embedded;
+mod framework;
 mod helpers;
 mod middleware;
 mod plural;

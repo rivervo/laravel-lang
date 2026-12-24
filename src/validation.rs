@@ -1,9 +1,9 @@
-//! Translated validation messages for Laravel Rust's rules.
+//! Laravel-Lang's validation templates for Laravel Rust's rules, by key.
 //!
-//! Laravel Rust 0.4 words its built-in rules' messages in English and has no hook for a
-//! translator yet: a rule's message can only be replaced with `.message(..)`, which `#[validate]`
-//! accepts as a string literal and the [`Rule`](laravel::validation::Rule) builder as any string.
-//! Until the framework asks a translator, translate rules you add in a `rules` function:
+//! [`LangServiceProvider`](crate::LangServiceProvider) already gives Laravel Rust's translator
+//! these lines under their English text, so the framework's built-in messages come out in the
+//! current locale. These functions give a rule's template by its Laravel-Lang key, for example to
+//! set a message explicitly in a `rules` function:
 //!
 //! ```ignore
 //! use laravel::validation::{Rule, Rules, ValidatesRequest};

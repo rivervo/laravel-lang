@@ -2,6 +2,16 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 — 2026-12-24
+
+### Added
+
+- `LangServiceProvider` hands Laravel-Lang's translations to Laravel Rust 0.5's own translator (`laravel::lang`), as Laravel-Lang's files are the ones Laravel's translator reads in PHP. The framework's built-in validation messages, the JSON response's "(and :count more errors)" summary, login and password-reset messages, pagination links and the other Laravel-Lang JSON strings now come out in the current locale without `lang/{locale}.json` files of your own. Each Laravel-Lang line is keyed by its English text, as the framework looks texts up; Laravel's plural lines become the framework's plural forms. Your `lang/{locale}/{group}.json` lines replace Laravel-Lang's before they reach the framework, and your `lang/{locale}.json` wins over the package's, as in PHP. See "Validation messages" in the README for what is covered.
+
+### Changed
+
+- New dependencies `icu_plurals`, `icu_locale_core` and `fixed_decimal` (already used by laravel-rust 0.5) to convert plural lines.
+
 ## 0.5.0 — 2026-12-24
 
 - Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). Applications on laravel-rust 0.4 keep using 0.4.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).

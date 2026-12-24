@@ -7,7 +7,8 @@ use laravel::foundation::ServiceProvider;
 use crate::catalog::{self, LangError};
 use crate::config::{self, LangConfig};
 
-/// Registers the [`LangConfig`] section and, with the `minijinja` feature, the template functions
+/// Registers the [`LangConfig`] section, hands Laravel-Lang's translations to Laravel Rust's own
+/// translator (`laravel::lang`), and with the `minijinja` feature registers the template functions
 /// `__`, `trans` and `trans_choice`. At boot, it checks that every file in your `lang` folder is
 /// valid JSON.
 ///
@@ -28,8 +29,13 @@ impl ServiceProvider for LangServiceProvider {
     fn register(&self, app: &mut Registrar) {
         #[cfg(feature = "minijinja")]
         app.views().minijinja(templates::register);
-        #[cfg(not(feature = "minijinja"))]
-        let _ = app;
+
+        let path = app
+            .config()
+            .get::<LangConfig>()
+            .and_then(|config| config.path.clone())
+            .unwrap_or_else(|| app.config().app.base_path.join("lang"));
+        app.translations(crate::framework::translations(Some(&path)));
     }
 
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {

@@ -1,6 +1,6 @@
 # Laravel Lang for Laravel Rust
 
-`laravel-lang` brings [Laravel-Lang/lang](https://github.com/Laravel-Lang/lang)'s translations of Laravel's standard messages (validation, auth, passwords, pagination and the framework's JSON strings such as "Not Found" or "Forbidden") in 129 locales to [Laravel Rust](https://crates.io/crates/laravel-rust), together with a port of Laravel's translator for Laravel-Lang's keys (`auth.failed`, `validation.required`), which Laravel Rust's own JSON translator (`laravel::lang`, since 0.5) doesn't read: `__`, `trans` and `trans_choice` with Laravel's pluralization, the current locale, a `SetLocale` middleware, template functions, and your own `lang/` files.
+`laravel-lang` brings [Laravel-Lang/lang](https://github.com/Laravel-Lang/lang)'s translations of Laravel's standard messages (validation, auth, passwords, pagination and the framework's JSON strings such as "Not Found" or "Forbidden") in 129 locales to [Laravel Rust](https://crates.io/crates/laravel-rust). As in PHP, where Laravel-Lang's files are the ones Laravel's translator reads, the service provider hands them to Laravel Rust's own translator (`laravel::lang`): the framework's validation errors, login and password messages and pagination links come out in the current locale without `lang/{locale}.json` files of your own. The crate also has a port of Laravel's translator for Laravel-Lang's keys (`auth.failed`, `validation.required`): `__`, `trans` and `trans_choice` with Laravel's pluralization, the current locale, a `SetLocale` middleware, template functions, and your own `lang/` files.
 
 > [!NOTE]
 > This is a community port maintained by [Rivervo](https://github.com/rivervo). It is not an official package of the Laravel Lang team or of Laravel. The translations are those of Laravel-Lang/lang **15.39.2** (its latest stable release; the 20.0 release candidates aren't used). The translator is a port of Laravel's `Illuminate\Translation\Translator` and `MessageSelector`. All credit for the translations goes to the Laravel Lang team and its contributors.
@@ -64,7 +64,7 @@ Each locale is a cargo feature, `locale-{code}`, with Laravel-Lang's code: `loca
 To embed only what you need:
 
 ```toml
-laravel-lang = { version = "0.5", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
+laravel-lang = { version = "0.6", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
 ```
 
 `laravel_lang::embedded_locales()` lists the locales in your build, and `laravel_lang::ALL_LOCALES` every locale Laravel-Lang ships.
@@ -158,27 +158,18 @@ With the `minijinja` feature (on by default), views get `__`, `trans` and `trans
 
 ## Validation messages
 
-Since Laravel Rust 0.5 the framework translates its built-in validation messages itself, through its own JSON files (`lang/{locale}.json`, keyed by the English message; `laravel lang:publish {locale}` adds them for you to translate), and follows the locale this crate's `set_locale` and `SetLocale` choose. This crate doesn't yet put Laravel-Lang's translations into those files, so a locale's built-in messages stay English until you translate them there. Laravel-Lang's wording is available for the rules you add in a `rules` function, where `.message(..)` takes any string:
+Laravel Rust's built-in messages are translated by their English text (`laravel::lang`). `LangServiceProvider` gives the framework, for each locale in your build and in your `lang` folder, every Laravel-Lang line under its English text: `validation.required`, "Поле :attribute обязательно.", becomes the translation of "The :attribute field is required.". So with `SetLocale` (or `laravel_lang::set_locale`) choosing `ru`, a missing email is "Поле адрес электронной почты обязательно." (the field's label, "email", is one of Laravel-Lang's JSON strings too), and the JSON response's summary is "(и ещё 2 ошибки)". This covers:
 
-```rust
-use laravel::validation::{Rule, Rules, ValidatesRequest};
-use laravel_lang::validation::{attribute, message};
+- every built-in validation rule whose English message is Laravel's (all but `after_today`, `today_or_after`, `before_today`, `today_or_before`, `max_bytes`, `finite`, `character` and the generic "The :attribute field is invalid.", which Laravel has no message for);
+- "These credentials do not match our records.", the login throttle message, "This password reset token is invalid.", "The given data was invalid.", "Next" and "Previous", "All rights reserved.", and the "Reset password" and "Verify email address" buttons (Laravel's "Reset Password" and "Verify Email Address");
+- every other Laravel-Lang JSON string, for your own texts written in Laravel's English, and for field labels: the framework translates a label by its text, so `email` and `name` become "адрес электронной почты" and "имя";
+- field labels from `validation.attributes` in your `lang/{locale}/validation.json`, under the framework's label for the field (`first_name` → "first name").
 
-impl ValidatesRequest for StorePost {
-    async fn rules(&self, _request: &Request, rules: Rules) -> laravel::Result<Rules> {
-        Ok(rules
-            .field("title", [
-                Rule::required().message(message("required").unwrap()),
-                Rule::max_length(255).message(message("max_length").unwrap()),
-            ])
-            .label("title", attribute("title")))
-    }
-}
-```
+Laravel-Lang's plural lines (`a|b|c`) become the framework's plural forms (`one`, `few`, `many`, `other`) by the form Laravel picks for a number of each kind, with an exact `=n` form where Laravel's differs, such as a `{0}` segment.
 
-`message(rule)` takes the framework's rule name and returns the current locale's template with the placeholders left for the framework to fill. `rule_key(rule)` gives the Laravel-Lang key behind it, such as `max_length` → `max.string` and `one_of` → `in`. Every mapped rule's English message is the framework's word for word (a test checks this). Rules Laravel has no message for return `None`: `after_today`, `today_or_after`, `before_today`, `today_or_before`, `max_bytes`, `finite`, `character` and `invalid`. `attribute(field)` reads `validation.attributes.{field}` from your files.
+Your files win, as in PHP: `lang/{locale}/{group}.json` replaces Laravel-Lang's line before it reaches the framework, and the framework reads your `lang/{locale}.json` after the package's translations. The framework's other texts (the password reset and verification emails' subjects and paragraphs) have no Laravel-Lang equivalent and stay English until your `lang/{locale}.json` translates them; `laravel lang:publish {locale}` lists them.
 
-Laravel Rust 0.5 translates a `.message(..)` by its text through its own JSON files too; a text it has no translation for, such as one `message` returned, stays as it is.
+For Laravel-Lang's wording by key, `laravel_lang::validation` still gives a rule's template: `message(rule)` takes the framework's rule name and returns the current locale's template with the placeholders left for the framework to fill, `rule_key(rule)` gives the Laravel-Lang key behind it, such as `max_length` → `max.string` and `one_of` → `in`, and `attribute(field)` reads `validation.attributes.{field}` from your files. Every mapped rule's English message is the framework's word for word (a test checks this).
 
 ## Settings
 
@@ -213,7 +204,7 @@ cargo test
 cargo test --features all-locales
 ```
 
-The tests cover Laravel's `MessageSelector` cases, plural rules, fallback, `lang/` overrides, `SetLocale` with each source, the template functions, and every mapped validation message against the framework's English text.
+The tests cover Laravel's `MessageSelector` cases, plural rules, fallback, `lang/` overrides, `SetLocale` with each source, the template functions, every mapped validation message against the framework's English text, and the framework's validation, login and pagination messages in Russian and Azerbaijani, with the application's files winning.
 
 ## Differences from PHP
 
@@ -223,10 +214,10 @@ The tests cover Laravel's `MessageSelector` cases, plural rules, fallback, `lang
 - Laravel has no locale middleware of its own; `SetLocale` and its settings (`LANG_DETECT` and the rest) are this crate's.
 - The JSON strings embedded for each locale are all of Laravel-Lang's (including Breeze, Jetstream, Fortify, Cashier, Nova and Spark strings). Laravel-Lang's `lang:add` publishes only those of installed packages.
 - Nova's `vendor/nova` validation lines (`attached`, `relatable`) aren't embedded.
+- The framework looks texts up by their English wording, so Laravel-Lang's lines reach it under their English text. Two keys with the same English text, such as `in` and `not_in`, share the first one's translation (in key order), and `validation.custom.{field}.{rule}` lines don't reach the framework's messages.
 
 ## Not yet ported (planned for a later release)
 
-- Laravel-Lang's translations of the framework's built-in validation rules and strings in Laravel Rust 0.5's own JSON translations, so the framework's messages are translated without `lang/{locale}.json` files of your own (see [Validation messages](#validation-messages)).
 - Package namespaces (`trans("package::group.key")`, `lang/vendor/{package}`) and `Translator::addLines` / `addJsonPath`.
 - `handleMissingKeysUsing`, `determineLocalesUsing`, `stringable` handlers and closure (`<tag>…</tag>`) replacements.
 - The `LocaleUpdated` event and reloading files on change in debug mode.
