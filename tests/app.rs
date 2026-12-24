@@ -116,6 +116,7 @@ async fn set_locale_switches_the_current_locale(_app: Application) {
     assert_eq!(laravel_lang::locale(), "en");
     laravel_lang::set_locale("de");
     assert!(laravel_lang::is_locale("de"));
+    assert_eq!(laravel::lang::locale(), "de");
     assert_eq!(
         laravel_lang::trans("validation.required", &[("attribute", "name")]),
         "Name muss ausgefüllt werden."

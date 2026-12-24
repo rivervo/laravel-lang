@@ -22,11 +22,14 @@ pub fn locale() -> String {
 }
 
 /// Sets the locale for the rest of the request, job, or command: Laravel's `App::setLocale()`.
+/// It also sets Laravel Rust's own locale (`laravel::lang::set_locale`), so the framework's
+/// translated messages, emails and queued jobs use the same locale, as Laravel has one.
 ///
 /// # Panics
 ///
 /// Panics outside a request, a job, a command, or an `Application::scope`.
 pub fn set_locale(locale: &str) {
+    laravel::lang::set_locale(locale);
     laravel::context::add_hidden(LOCALE_KEY, locale);
     laravel::context::add_hidden(TRANSLATABLE_LOCALE_KEY, locale);
 }

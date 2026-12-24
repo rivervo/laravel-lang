@@ -1,6 +1,6 @@
 # Laravel Lang for Laravel Rust
 
-`laravel-lang` brings [Laravel-Lang/lang](https://github.com/Laravel-Lang/lang)'s translations of Laravel's standard messages (validation, auth, passwords, pagination and the framework's JSON strings such as "Not Found" or "Forbidden") in 129 locales to [Laravel Rust](https://crates.io/crates/laravel-rust), together with the translator Laravel Rust doesn't have yet: `__`, `trans` and `trans_choice` with Laravel's pluralization, the current locale, a `SetLocale` middleware, template functions, and your own `lang/` files.
+`laravel-lang` brings [Laravel-Lang/lang](https://github.com/Laravel-Lang/lang)'s translations of Laravel's standard messages (validation, auth, passwords, pagination and the framework's JSON strings such as "Not Found" or "Forbidden") in 129 locales to [Laravel Rust](https://crates.io/crates/laravel-rust), together with a port of Laravel's translator for Laravel-Lang's keys (`auth.failed`, `validation.required`), which Laravel Rust's own JSON translator (`laravel::lang`, since 0.5) doesn't read: `__`, `trans` and `trans_choice` with Laravel's pluralization, the current locale, a `SetLocale` middleware, template functions, and your own `lang/` files.
 
 > [!NOTE]
 > This is a community port maintained by [Rivervo](https://github.com/rivervo). It is not an official package of the Laravel Lang team or of Laravel. The translations are those of Laravel-Lang/lang **15.39.2** (its latest stable release; the 20.0 release candidates aren't used). The translator is a port of Laravel's `Illuminate\Translation\Translator` and `MessageSelector`. All credit for the translations goes to the Laravel Lang team and its contributors.
@@ -64,7 +64,7 @@ Each locale is a cargo feature, `locale-{code}`, with Laravel-Lang's code: `loca
 To embed only what you need:
 
 ```toml
-laravel-lang = { version = "0.4", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
+laravel-lang = { version = "0.5", default-features = false, features = ["minijinja", "locale-en", "locale-az"] }
 ```
 
 `laravel_lang::embedded_locales()` lists the locales in your build, and `laravel_lang::ALL_LOCALES` every locale Laravel-Lang ships.
@@ -158,7 +158,7 @@ With the `minijinja` feature (on by default), views get `__`, `trans` and `trans
 
 ## Validation messages
 
-Laravel Rust 0.4 words its built-in validation messages in English and gives a translator no way in: a rule's message can only be replaced per rule with `.message(..)`, which `#[validate]` accepts only as a string literal. Until the framework asks a translator, translate the rules you add in a `rules` function, where `.message(..)` takes any string:
+Since Laravel Rust 0.5 the framework translates its built-in validation messages itself, through its own JSON files (`lang/{locale}.json`, keyed by the English message; `laravel lang:publish {locale}` adds them for you to translate), and follows the locale this crate's `set_locale` and `SetLocale` choose. This crate doesn't yet put Laravel-Lang's translations into those files, so a locale's built-in messages stay English until you translate them there. Laravel-Lang's wording is available for the rules you add in a `rules` function, where `.message(..)` takes any string:
 
 ```rust
 use laravel::validation::{Rule, Rules, ValidatesRequest};
@@ -178,7 +178,7 @@ impl ValidatesRequest for StorePost {
 
 `message(rule)` takes the framework's rule name and returns the current locale's template with the placeholders left for the framework to fill. `rule_key(rule)` gives the Laravel-Lang key behind it, such as `max_length` → `max.string` and `one_of` → `in`. Every mapped rule's English message is the framework's word for word (a test checks this). Rules Laravel has no message for return `None`: `after_today`, `today_or_after`, `before_today`, `today_or_before`, `max_bytes`, `finite`, `character` and `invalid`. `attribute(field)` reads `validation.attributes.{field}` from your files.
 
-What the framework would need for translated messages everywhere: in `laravel_http::validation::messages`, `Message::render` takes a built-in rule's template from a fixed English `default(rule)`. A hook there — a registered resolver called with the rule name (and the request's locale, which this crate keeps in the context) before `default(rule)` — would let `laravel-lang` translate every built-in message, with `rule_key` as the mapping. The fallback "The :attribute field is invalid." and the JSON response's "(and :count more errors)" summary are fixed English too.
+Laravel Rust 0.5 translates a `.message(..)` by its text through its own JSON files too; a text it has no translation for, such as one `message` returned, stays as it is.
 
 ## Settings
 
@@ -226,7 +226,7 @@ The tests cover Laravel's `MessageSelector` cases, plural rules, fallback, `lang
 
 ## Not yet ported (planned for a later release)
 
-- Translated messages for the framework's built-in validation rules: needs the framework hook described in [Validation messages](#validation-messages).
+- Laravel-Lang's translations of the framework's built-in validation rules and strings in Laravel Rust 0.5's own JSON translations, so the framework's messages are translated without `lang/{locale}.json` files of your own (see [Validation messages](#validation-messages)).
 - Package namespaces (`trans("package::group.key")`, `lang/vendor/{package}`) and `Translator::addLines` / `addJsonPath`.
 - `handleMissingKeysUsing`, `determineLocalesUsing`, `stringable` handlers and closure (`<tag>…</tag>`) replacements.
 - The `LocaleUpdated` event and reloading files on change in debug mode.

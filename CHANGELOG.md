@@ -2,7 +2,11 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.5.0 — 2026-12-24
+
+- Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). Applications on laravel-rust 0.4 keep using 0.4.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
+- `set_locale` and the `SetLocale` middleware also set laravel-rust 0.5's own locale (`laravel::lang::set_locale`), so the framework's translated validation messages, emails and queued jobs use the same locale, as Laravel has one. This crate's translations aren't yet given to the framework's JSON translator; the README's "Validation messages" section says what that means.
+- Dependency updates in the lockfile, including tokio 1.55.0 and libc 0.2.192.
 
 ## 0.4.0 — 2026-12-17
 
