@@ -2,6 +2,13 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.7.0 — 2026-12-30
+
+### Changed
+
+- Requires laravel-rust 0.7 (`laravel-rust = "0.7"`), skipping 0.6. The crate needed no code changes. laravel-rust 0.6 no longer gives `zh_TW` and `zh_HK` visitors the translations of `zh`; Laravel-Lang has no `zh` locale (its Simplified Chinese is `zh_CN`), and its `zh_TW` and `zh_HK` translations reach the framework under those names, so they are still found first. Applications on laravel-rust 0.5 keep using 0.6.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.7.0/docs/upgrade.md), through its 0.6 section.
+- Dependency updates in the lockfile, including tokio 1.55.1, reqwest 0.13.6 and thiserror 2.0.27.
+
 ## 0.6.0 — 2026-12-24
 
 ### Added
